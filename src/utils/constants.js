@@ -34,6 +34,9 @@ export const CATEGORIAS_MATERIAL = [
   "Fútbol",
   "Básquetbol",
   "Voleibol",
+  "Atletismo",
+  "Béisbol",
+  "Tenis de mesa",
 ];
 
 export const ESTADOS_MATERIAL = ["NUEVO", "BUENO", "DESGASTADO"];

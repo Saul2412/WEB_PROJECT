@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { MaterialService, PrestamoService, UsuarioService } from "../services";
 import { formatDate } from "../utils/helpers";
+import { CATEGORIAS_MATERIAL } from "../utils/constants";
 import NotesModal from "../components/NotesModal";
 import "../components/styles/index.css";
 
@@ -560,12 +561,13 @@ export default function AdminPanel() {
                       onChange={(e) => setDeporte(e.target.value)}
                       disabled={editId !== null}
                     >
-                      <option value="Fútbol">Fútbol</option>
-                      <option value="Básquetbol">Básquetbol</option>
-                      <option value="Voleibol">Voleibol</option>
-                      <option value="Atletismo">Atletismo</option>
-                      <option value="Béisbol">Béisbol</option>
-                      <option value="Tenis de mesa">Tenis de mesa</option>
+                      {CATEGORIAS_MATERIAL.filter((c) => c !== "Todos").map(
+                        (c) => (
+                          <option key={c} value={c}>
+                            {c}
+                          </option>
+                        ),
+                      )}
                     </select>
                     <select
                       value={estadoFisico}

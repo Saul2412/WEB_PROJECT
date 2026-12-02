@@ -26,7 +26,7 @@ Experiencia del rol `USER`: catálogo, búsqueda/filtros, stock y solicitud de p
 - [x] Adaptador de la respuesta de la API al modelo de la vista.
 - [x] Búsqueda, filtro por categoría y toggle de disponibilidad.
 - [x] Iconos por deporte y badges de estado.
-- [ ] Añadir las categorías restantes (Atletismo, Béisbol, Tenis de mesa) al filtro.
+- [x] Añadir las categorías restantes (Atletismo, Béisbol, Tenis de mesa) al filtro.
 
 ### HU-06 — Solicitar préstamo
 > Como usuario quiero solicitar una cantidad de material indicando dónde lo usaré.

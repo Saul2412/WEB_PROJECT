@@ -2,6 +2,7 @@ import { useRef, useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { MaterialService, PrestamoService } from "../services";
+import { CATEGORIAS_MATERIAL } from "../utils/constants";
 import AssignModal from "../components/AssignModal";
 import "../components/styles/index.css";
 
@@ -25,6 +26,9 @@ const COLOR_POR_CATEGORIA = {
   Fútbol: "green",
   Básquetbol: "orange",
   Voleibol: "blue",
+  Atletismo: "purple",
+  Béisbol: "yellow",
+  "Tenis de mesa": "green",
 };
 
 const adaptarMaterial = (api) => ({
@@ -42,8 +46,6 @@ const mensajeError = (data, porDefecto) =>
   data?.errors?.length
     ? data.errors.map((er) => `${er.campo}: ${er.mensaje}`).join(", ")
     : data?.message || porDefecto;
-
-const CATEGORIAS = ["Todos", "Fútbol", "Básquetbol", "Voleibol"];
 
 export default function Index() {
   const { user, logout } = useAuth();
@@ -356,7 +358,7 @@ export default function Index() {
           </div>
 
           <div className="category-pills">
-            {CATEGORIAS.map((cat) => (
+            {CATEGORIAS_MATERIAL.map((cat) => (
               <button
                 key={cat}
                 type="button"
