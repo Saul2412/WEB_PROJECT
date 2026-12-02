@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Proyecto movil independiente (repo aparte)
+practica-router-mobile/
