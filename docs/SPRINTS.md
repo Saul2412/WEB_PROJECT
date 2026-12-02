@@ -81,6 +81,19 @@ feature/sprint_1 ●───●          feature/sprint_2 ...
 - [ ] Documentación actualizada
 - [ ] Demo revisada en el cierre del sprint
 
+## Historial de entrega
+
+Cada sprint tiene su rama y su commit, de modo que se puede revisar el avance del proyecto:
+
+| Rama | Commit | Contenido |
+|---|---|---|
+| `feature/sprint_1` | `feat(sprint-1)` | Base, cliente HTTP, autenticación y rutas protegidas |
+| `feature/sprint_2` | `feat(sprint-2)` | Inventario, solicitud de préstamo y mis préstamos |
+| `feature/sprint_3` | `feat(sprint-3)` | Panel admin, recepción, calidad y despliegue |
+
+`develop` contiene la integración de los tres sprints y `main` la versión estable
+etiquetada como `v1.0.0`.
+
 ## Detalle
 
 - [Sprint 1 — Base, autenticación y seguridad](sprint-1.md)
