@@ -1,6 +1,7 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import "../css/login.css";
+import { AuthService } from "../services";
+import "../components/styles/login.css";
 
 const Icon = ({ children, size = 20 }) => (
   <svg
@@ -23,14 +24,14 @@ export default function Registro() {
 
   const [formData, setFormData] = useState({
     nombre: "",
+    matricula: "",
     correo: "",
     password: "",
+    confirmPassword: "",
   });
 
-  const [showPassword, setShowPassword] = useState(false);
-
-  // Redirigir al dashboard si la sesión ya existe
-  useEffect(() => {}, []);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   const handleChange = (e) => {
     setFormData({
@@ -39,32 +40,74 @@ export default function Registro() {
     });
   };
 
-  const togglePassword = () => {
-    setShowPassword(!showPassword);
-  };
-
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
 
-    if (!formData.nombre || !formData.correo || !formData.password) {
-      alert("Por favor complete los campos obligatorios");
+    if (
+      !formData.nombre.trim() ||
+      !formData.matricula.trim() ||
+      !formData.correo.trim() ||
+      !formData.password
+    ) {
+      setError("Por favor complete los campos obligatorios");
       return;
     }
 
-    if (formData.password.length < 4) {
-      alert("La contraseña debe tener al menos 4 caracteres");
+    if (formData.password.length < 8) {
+      setError("La contraseña debe tener al menos 8 caracteres");
+      return;
+    }
+
+    if (formData.password !== formData.confirmPassword) {
+      setError("Las contraseñas no coinciden");
       return;
     }
 
     const payload = {
-      ...formData,
-      carrera: "Ingeniería en Desarrollo y Gestión de Software",
-      proyecto: "",
-      empresa: "",
-      fechaRegistro: new Date().toLocaleTimeString(),
+      nombre: formData.nombre.trim(),
+      matricula: formData.matricula.trim(),
+      email: formData.correo.trim(),
+      password: formData.password,
     };
 
-    navigate("/Index");
+    setLoading(true);
+    try {
+      const response = await AuthService.register(payload);
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        if (response.status === 409) {
+          if (data?.campo === "matricula") {
+            setError(
+              "Ya existe una cuenta con esa matrícula. Inicia sesión o usa otra matrícula.",
+            );
+          } else if (data?.campo === "email") {
+            setError(
+              "Ya existe una cuenta con ese correo. Inicia sesión o usa otro correo.",
+            );
+          } else {
+            setError(
+              data?.message ||
+                "Ya existe una cuenta con esos datos. Inicia sesión o usa otros datos.",
+            );
+          }
+          return;
+        }
+
+        const detalle = data?.errors?.length
+          ? data.errors.map((er) => `${er.campo}: ${er.mensaje}`).join("\n")
+          : data?.message || "No se pudo crear la cuenta";
+        setError(detalle);
+        return;
+      }
+
+      navigate("/Login", { state: { cuentaCreada: true } });
+    } catch (err) {
+      setError(err.message || "No se pudo crear la cuenta");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -114,6 +157,30 @@ export default function Registro() {
           </div>
         </div>
 
+        {/* Matrícula */}
+        <div className="group">
+          <label htmlFor="matricula">Matrícula</label>
+          <div className="input-wrapper">
+            <span className="input-icon">
+              <Icon>
+                <path d="M4 9h16" />
+                <path d="M4 15h16" />
+                <path d="M10 3 8 21" />
+                <path d="M16 3l-2 18" />
+              </Icon>
+            </span>
+            <input
+              id="matricula"
+              type="text"
+              name="matricula"
+              value={formData.matricula}
+              onChange={handleChange}
+              placeholder="Tu matrícula"
+              required
+            />
+          </div>
+        </div>
+
         {/* Correo institucional */}
         <div className="group">
           <label htmlFor="correo">Correo institucional</label>
@@ -148,19 +215,47 @@ export default function Registro() {
             </span>
             <input
               id="password"
-              type={showPassword ? "text" : "password"}
+              type="password"
               name="password"
               value={formData.password}
               onChange={handleChange}
-              placeholder="Mínimo 4 caracteres"
+              placeholder="Mínimo 8 caracteres"
               required
             />
           </div>
         </div>
 
+        {/* Confirmar contraseña */}
+        <div className="group">
+          <label htmlFor="confirmPassword">Confirmar contraseña</label>
+          <div className="input-wrapper">
+            <span className="input-icon">
+              <Icon>
+                <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </Icon>
+            </span>
+            <input
+              id="confirmPassword"
+              type="password"
+              name="confirmPassword"
+              value={formData.confirmPassword}
+              onChange={handleChange}
+              placeholder="Repite tu contraseña"
+              required
+            />
+          </div>
+        </div>
+
+        {error && (
+          <p className="form-error" role="alert">
+            {error}
+          </p>
+        )}
+
         {/* Botón */}
-        <button type="submit" className="btn-primary">
-          Crear cuenta
+        <button type="submit" className="btn-primary" disabled={loading}>
+          {loading ? "Creando cuenta..." : "Crear cuenta"}
           <Icon size={18}>
             <path d="m9 18 6-6-6-6" />
           </Icon>

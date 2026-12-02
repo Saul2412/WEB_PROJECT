@@ -1,6 +1,9 @@
 import { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import "../css/login.css";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import { AuthService } from "../services";
+import { ROLES } from "../utils/constants";
+import "../components/styles/login.css";
 
 const Icon = ({ children, size = 20 }) => (
   <svg
@@ -20,15 +23,31 @@ const Icon = ({ children, size = 20 }) => (
 
 export default function Login() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const { login, user, role } = useAuth();
 
   const [formData, setFormData] = useState({
-    nombre: "",
+    email: "",
     password: "",
     carrera: "Ingeniería en Desarrollo y Gestión de Software",
   });
 
-  // Redirigir al dashboard si la sesión ya existe
-  useEffect(() => {}, []);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [aviso, setAviso] = useState(
+    location.state?.cuentaCreada
+      ? "Tu cuenta fue creada correctamente. Ya puedes iniciar sesión."
+      : "",
+  );
+
+  // Si ya hay sesión, cada rol va directo a su pantalla principal
+  useEffect(() => {
+    if (user) {
+      navigate(role === ROLES.ADMIN ? "/AdminPanel" : "/Inventario", {
+        replace: true,
+      });
+    }
+  }, [user, role, navigate]);
 
   const handleChange = (e) => {
     setFormData({
@@ -37,21 +56,38 @@ export default function Login() {
     });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.nombre || !formData.password) {
-      alert("Por favor complete los campos obligatorios");
+    setError("");
+    setAviso("");
+
+    if (!formData.email.trim() || !formData.password) {
+      setError("Por favor complete los campos obligatorios");
       return;
     }
 
-    const payload = {
-      ...formData,
-      proyecto: "",
-      empresa: "",
-      fechaIngreso: new Date().toLocaleTimeString(),
-    };
+    setLoading(true);
+    try {
+      const response = await AuthService.login({
+        email: formData.email.trim(),
+        password: formData.password,
+      });
+      const data = await response.json().catch(() => ({}));
 
-    navigate("/Index");
+      if (!response.ok || !data?.token) {
+        const detalle = data?.errors?.length
+          ? data.errors.map((er) => `${er.campo}: ${er.mensaje}`).join("\n")
+          : data?.message || "No se pudo iniciar sesión";
+        setError(detalle);
+        return;
+      }
+
+      login(data.user, data.user.rol, data.token);
+    } catch (err) {
+      setError(err.message || "No se pudo iniciar sesión");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -81,23 +117,23 @@ export default function Login() {
           Accede al material deportivo de tu universidad en segundos.
         </p>
 
-        {/* Nombre */}
+        {/* Correo */}
         <div className="group">
-          <label htmlFor="nombre">Nombre Completo</label>
+          <label htmlFor="email">Correo institucional</label>
           <div className="input-wrapper">
             <span className="input-icon">
               <Icon>
-                <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
-                <circle cx="12" cy="7" r="4" />
+                <rect width="20" height="16" x="2" y="4" rx="2" />
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
               </Icon>
             </span>
             <input
-              id="nombre"
-              type="text"
-              name="nombre"
-              value={formData.nombre}
+              id="email"
+              type="email"
+              name="email"
+              value={formData.email}
               onChange={handleChange}
-              placeholder="Ej. Juan Pérez"
+              placeholder="nombre@universidad.edu"
               required
             />
           </div>
@@ -145,9 +181,21 @@ export default function Login() {
           </div>
         </div>
 
+        {/* Mensajes */}
+        {aviso && (
+          <p className="form-success" role="status">
+            {aviso}
+          </p>
+        )}
+        {error && (
+          <p className="form-error" role="alert">
+            {error}
+          </p>
+        )}
+
         {/* Botón */}
-        <button type="submit" className="btn-primary">
-          Acceder
+        <button type="submit" className="btn-primary" disabled={loading}>
+          {loading ? "Ingresando..." : "Acceder"}
           <Icon size={18}>
             <path d="m9 18 6-6-6-6" />
           </Icon>
@@ -155,7 +203,7 @@ export default function Login() {
 
         {/* Crear cuenta */}
         <p className="signup-row">
-          ¿Aún no tienes cuenta? <Link to="/Registro">Crear cuenta</Link>
+          ¿Aún no tienes cuenta? <Link to="/Register">Crear cuenta</Link>
         </p>
 
         {/* Pie */}

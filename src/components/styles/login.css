@@ -214,6 +214,30 @@
   text-decoration: underline;
 }
 
+/* Mensajes de error y aviso del formulario */
+.form-error,
+.form-success {
+  margin: 16px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: pre-line;
+}
+
+.form-error {
+  color: #b91c1c;
+  background: #fee2e2;
+  border: 1px solid #fecaca;
+}
+
+.form-success {
+  color: #15803d;
+  background: #dcfce7;
+  border: 1px solid #bbf7d0;
+}
+
 /* Pie */
 .login-footer {
   display: flex;
