@@ -3,6 +3,12 @@
 Sistema web para gestionar el préstamo de material deportivo universitario.
 Frontend en **React 19 + Vite + React Router 7** que consume una API REST con JWT.
 
+## Capturas
+
+| Login | Registro |
+|---|---|
+| ![Login](docs/img/login.jpg) | ![Registro](docs/img/register.jpg) |
+
 ## Roles
 
 | Rol | Pantallas |
